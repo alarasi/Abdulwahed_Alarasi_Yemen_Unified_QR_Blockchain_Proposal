@@ -1,0 +1,359 @@
+\documentclass[12pt, a4paper]{article}
+
+% ======================== Packages ========================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{amsmath}
+%\usepackage{natbib}
+\usepackage{url}
+\usepackage{parskip}
+\usepackage{float}
+
+% ======================== Settings ========================
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    citecolor=blue!70!black,
+    urlcolor=blue!70!black,
+    pdftitle={Research Proposal: A Unified Blockchain-Based QR Payment System for Yemen},
+    pdfauthor={Abdulwahed Al-Arasi}
+}
+
+\onehalfspacing
+
+\titleformat{\section}{\Large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection.}{0.5em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Research Proposal: Y-UnifiedPay}}
+\fancyhead[R]{\small\textit{\thepage}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{13.6pt}
+
+
+% ======================== Document ========================
+\begin{document}
+
+% -------------------- Title Page --------------------
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+
+    {\LARGE\bfseries Research Proposal}\\[1.5cm]
+
+    {\Huge\bfseries A Unified, Blockchain-Based\\[0.3cm]
+    QR Payment System for Yemen}\\[0.5cm]
+
+    {\Large\textit{Y-UnifiedPay}}\\[3cm]
+
+    {\large
+    \begin{tabular}{rl}
+       \textbf{Author:}    & Abdulwahed Al-Arasi \\[0.3cm]
+        \textbf{Date:}      & July 2026 \\[0.3cm]
+        \textbf{Department:}   & Information Technology, Sana'a University \\[0.3cm]
+        \textbf{Program:}   & Master's Thesis Proposal \\[0.3cm]
+        \textbf{Supervisor:}    & Dr. Prof. Ahmed Al-Shalabi \\[0.3cm]
+        \textbf{Keywords:}  & Blockchain, QR Code, Payment Interoperability, \\
+                             & Smart Contracts, Financial Inclusion, Yemen \\
+    \end{tabular}
+    }
+
+    \vfill
+
+    \rule{\textwidth}{0.4pt}\\[0.3cm]
+    {\small Republic of Yemen}
+\end{titlepage}
+
+% -------------------- Table of Contents --------------------
+\newpage
+\tableofcontents
+\newpage
+
+% ==================== 1. Abstract ====================
+\section{Abstract}
+
+The electronic payment landscape in Yemen is very fragmented with many payment service providers (PSPs) working in silos requiring individual merchant accounts and QR codes. This is a big drag on access to finance, and it costs companies as well. In our work, we offer a new system called Y-UnifiedPay which unifies the payment process of multi-PSP by using a uniform QR code standard (EMVCo standards) and blockchain-based settlement mechanism. The system design consists of five layers – consumer apps, merchant point of sale terminals, a universal gateway, a permissioned blockchain network and PSP backend infrastructure. We followed the Design Science Research method in four stages (requirement analysis, system design, proof-of-concept development and evaluation) to provide a full system architecture, a functioning prototype, performance benchmarks and implementation instructions. Expected results include: reduced transaction costs, better merchant experience, improved consumer choice and faster financial inclusion in Yemen. The proposed 36 week timetable comprises a working prototype, a peer-reviewed research report and architectural documentation as deliverables.
+
+% ==================== 2. Introduction ====================
+\section{Introduction}
+
+
+Yemen’s economy remains mostly cash-based, a position that has been aggravated by years of violence and institutional instability. The percentage of the adult population without a financial account was 94\% in 2014, and just 3\% had access to digital payment methods \cite{sanaacenter2022}.  The digital payment ecosystem is severely underdeveloped and fragmented, although the adoption of e-money accounts has seen some growth, reaching 10\% of the population by 2019 \cite{sanaacenter2022}. Several e-wallet providers have appeared including Cash Wallet, Yemen Wallet and Jawali, but they operate in silos with poor integration and lack interoperability \cite{4atech2024}.
+
+Major problems are created by the lack of any integrated system. The plethora of payment choices confuses merchants, who are forced to accept only one or two providers, leaving a huge chunk of potential customers out. Consumers are therefore stuck with either many e-wallets or having to switch back to cash when their particular provider is not supported. The friction at the point of sale slows the uptake of digital payments and perpetuates reliance on a faltering cash economy.
+
+To solve this pressing problem, this study provides an innovative solution: \textbf{Y-UnifiedPay}, a blockchain-based platform that unifies QR code payments for all service providers in Yemen. Inspired by successful national unified payment interfaces, such as India’s UPI and Singapore’s SGQR \cite{cornelli2024, mas2023}, our system will introduce a single, standardized QR code shown by all merchants and used by all customers. The main innovation is the use of a permissioned blockchain to handle the difficult process of settlement between the numerous e-wallet providers. This strategy promises to provide a safe, transparent and highly efficient backbone for a truly interoperable national payment network.
+
+% ==================== 3. Problem Statement ====================
+\section{Problem Statement}
+
+The main problem that this research addresses is the \textbf{critical lack of interoperability in Yemen’s digital payment ecosystem}. You can see this in a couple ways:
+\begin{description}[style=nextline, leftmargin=1cm] \item[\textbf{Merchant Side Fragmentation:}] Points of Sale (POS) are flooded with proprietary QR codes from a proliferation of e-wallet firms. To receive payments from several customer bases, a merchant has to build up a commercial relationship with each provider, maintain multiple accounts and go through separate, typically manual, settlement and reconciliation processes. This complexity is a major deterrent, with most businesses supporting only a limited number of payment choices, limiting consumer choice and impeding market expansion \cite{4atech2024}.
+
+    \item[\textbf{Consumer Side Friction:}] Many times, a customer can’t even make a purchase because the merchant doesn’t accept his or her favorite e-wallet. This means they either have to have balances in various e-wallet apps, which is difficult and inefficient, or walk away from the digital transaction for cash. This friction in the last mile of the payment process erodes the ease promised by digital wallets and hinders the shift from a cash-dominant economy.
+
+    \item[\textbf{No Trusted Clearinghouse:}] The back-end infrastructure is also fragmented. There is no efficient, trusted, neutral mechanism to clear and settle transactions between different payment service providers (PSPs). This results in delayed settlements, increased operating expenses and a lack of transparency which further hinders collaboration and the creation of a unified national payment network.
+\end{description}
+The existing situation creates a vicious loop where merchants don’t accept all payment methods owing to complexity and customers don’t fully embrace digital payments due to restricted acceptance. This research immediately responds to this challenge by presenting a technology framework to develop a single interoperable system to benefit all stakeholders.
+
+% ==================== 4. Research Questions ====================
+\section{Research Questions and Objectives}
+
+To address the problem stated above, this research will be guided by the following primary question and objectives.
+
+\subsection{Primary Research Question}
+
+\begin{quote}
+\textit{How can a unified, blockchain-based QR payment system be designed and implemented to solve the problem of payment fragmentation and lack of interoperability among payment service providers in Yemen?}
+\end{quote}
+
+\subsection{Sub-Questions}
+
+In order to answer the main question the following sub-questions will be examined:
+
+\begin{enumerate}[label=\textbf{SQ\arabic*:}, leftmargin=1cm] \item What are the special technological, user and regulatory needs of a unified QR payment system in the unique economic and infrastructural context of Yemen?
+    \item  How to build one dynamic and interoperable QR code standard for the Yemeni market using the EMVCo Merchant-Presented QR Code Specification?
+    \item How to design a permissioned blockchain with smart contracts as a decentralized, automated clearing and settlement system for real-time, multi-provider transactions?
+    \item What is the appropriate system design for the proposed \textbf{Y-UnifiedPay} platform to provide security, scalability, and efficiency?
+\end{enumerate}
+
+\subsection{Research Objectives}
+
+The main objective of this project is to design, build and evaluate a prototype for Y-UnifiedPay system. Specific aims are:
+\begin{enumerate}[label=\textbf{O\arabic*:}, leftmargin=1.5cm] \item Undertake a comprehensive analysis of the existing digital payment landscape in Yemen, identifying the key stakeholders, challenges, and technical gaps.
+    \item To develop the entire architecture of the Y-UnifiedPay system including the front-end QR code generation and parsing logic and the back-end blockchain infrastructure including the consensus process and smart contract design.
+    \item To build a working proof of concept (PoC) prototype to demonstrate end-to-end transaction flow i.e. payment initiation via uniform QR code, and automatic settlement between two different dummy payment providers on the blockchain.
+    \item To evaluate the PoC on critical performance metrics such as time to finality of transactions, accuracy of settlement, and throughput of the system.
+    \item To create a precise technical specification and framework that can be adopted as a blueprint to a full-scale nationwide implementation.
+\end{enumerate}
+
+% ==================== 5. Literature Review ====================
+\section{Literature Review}
+This research is at the intersection of three critical areas: integrated payment systems, QR code payment standards, and blockchain technology for financial settlement. A literature review compiles the results from each of these domains to form the theoretical and practical basis for the proposed system.
+
+\subsection{Unified Payment Systems and Interoperability} 
+Interoperability of payment systems — the ability of different systems to work together seamlessly – is an important factor in the development of mature digital economies. The lack of interoperability is a well-documented barrier to financial inclusion and efficiency \cite{4atech2024}.   A handful of countries in turn have successfully introduced national single payment interfaces.
+
+India’s Unified Payments Interface (UPI) is a prime example, a system that has transformed the country’s digital payments, handling over 15 billion transactions a month \cite{cornelli2024}. The success of UPI is predicated on a four party paradigm (payer PSP, payee PSP, remitter bank, beneficiary bank) managed by a central infrastructure provider, the National Payments Corporation of India (NPCI). Similarly, Singapore’s SGQR, the world’s first unified payment QR code, merges many payment schemes into a single QR label, thereby simplifying operations for both merchants and consumers \cite{mas2023}.
+
+These efforts at the national level show the enormous advantages of a standardized, interoperable strategy. But they are often based on a centralized entity for settlement, which can be a bottleneck and a single point of failure. This research relies on the concepts of these successful solutions but suggests a decentralized alternative for the settlement layer.
+
+\subsection{QR Code Payment Standards: EMVCo}
+A QR code system is only truly interoperable if it is based on a common standard. EMV\textsuperscript{\textregistered} QR Code Specification for Payment Systems (EMV QRCPS) establishes a global and royalty-free standard for merchant-presented QR codes \cite{emvco2023}. It defines the data elements, encoding and format for QR codes for payment transactions. The specification defines two modes. Merchant-Presented Mode (MPM) and Consumer-Presented Mode (CPM) . With MPM, the merchant shows a static or dynamic QR code that the consumer scans to initiate the payment.
+
+The EMVCo standard is flexible in that it allows data for numerous payment systems to be included in a single QR code. This is the technical underpinning that allows systems like SGQR to exist. We want to use the EMVCo MPM standard in our proposed system; thus, the unified QR code will be interoperable in Yemen and possibly interoperable with worldwide payment networks in the future.
+
+\subsection{Blockchain for Payment Settlement}
+Traditionally, settlement of payments between financial institutions has occurred in batches through centralized clearing houses like Automated Clearing House (ACH) networks. It can be a laborious process and complex reconciliation, where funds can take days to finally settle. Blockchain technology is a game changer for payment settlement. A blockchain is a distributed, immutable ledger that may be used to record transactions between participants in a safe and transparent manner. The key advantages for payment settlement are:
+
+\begin{description}[style=nextline, leftmargin=1cm]
+  \item[\textbf{Settlement in Real-Time:}]  Unlike batch processing, transactions can be resolved in near real-time, releasing liquidity and lowering counterparty risk \cite{phoenix2025}.
+
+    \item[\textbf{Smart Contract Automation:}] Smart contracts are code-based protocols that execute, verify or enforce the negotiation or performance of a contract. They can be used to automate the whole clearing and settlement procedure. For instance, a smart contract can be configured to automatically transfer value between PSPs once the conditions of a payment transaction are validated on the blockchain \cite{chainlink2026}.
+
+    \item[\textbf{Transparency and Immutability. }] With a permissioned blockchain, all participants have one view of the transaction ledger that is cryptographically secured and immutable. This makes reconciliation and auditing a lot easier.
+\end{description}
+
+Academic studies have studied the application of blockchain in inter-operator settlement, demonstrating its promise in delivering a more efficient, traceable, and automated financial ecosystem \cite{zhang2025}. The research will utilize these concepts to develop a workable settlement system for Yemen’s fragmented e-wallet sector.
+
+% ==================== 6. Methodology ====================
+\section{Research Methodology}
+This research will be conducted through a \textbf{Design Science Research (DSR)} approach, which is an appropriate research methodology for developing and evaluating new creative IT artifacts to address real-world challenges. The DSR process will be divided into four different parts. \subsection{Phase 1: Requirements Analysis and Specification}
+
+The first phase will be about gathering and establishing functional and non-functional requirements of Y-UnifiedPay system. The activities for this phase are:
+\begin{enumerate} \item \textbf{Stakeholder Analysis} A detailed analysis of roles and responsibilities of key stakeholders in the Yemeni payment ecosystem including consumers, merchants, Payment Service Providers (PSPs) and regulatory bodies. This will be based on literature study and analysis of prior papers \cite{sanaacenter2022, 4atech2024}.
+    \item \textbf{Technical Analysis:}   We analyze in detail the technical specifications of the EMVCo QR standard \cite{emvco2023} and the main blockchain platforms that can be utilized for a permissioned financial network (e.g. Hyperledger Fabric, Corda, or a private Ethereum network).
+    \item \textbf{Specification of Requirements:} The outcome of this phase will be a detailed Software Requirements Specification (SRS) document. This document will clearly define the system features, user interactions, security procedures, performance benchmarks and regulatory issues.
+\end{enumerate}
+
+\subsection{Phase 2: System Design and Architecture}
+
+In this phase, the conceptual and technical architecture of the Y-UnifiedPay system will be designed based on the requirements defined in Phase~1. This involves:
+%\FloatBarrier
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width=0.95\textwidth]{system_architecture.png}
+    \caption{System Architecture of Y-UnifiedPay: Illustrating the main components from the consumer layer through the blockchain network. The unified QR gateway routes transactions to the appropriate payment service providers, which settle transactions via smart contracts on the permissioned blockchain.}
+    \label{fig:system_arch}
+\end{figure}
+
+\begin{enumerate}
+   \item \textbf{Architectural Modelling:} Design of the high level architecture of the system indicating the major components: the client side application (QR scanning), existing infrastructure of the PSP, unified QR gateway, and blockchain network The system structure and behavior will be visualized by UML diagrams such as use case diagrams, sequence diagrams, and component diagrams.
+    \item \textbf{Design of QR Code Structure:} Defining the data payload of the unified QR code, in line with the EMVCo standard, and adding the routing information essential for the multi-provider network.
+    \item \textbf{Smart Contract and Blockchain Architecture:} Design the permissioned blockchain network, including the choice of consensus algorithm (e.g., PBFT for high throughput). The logic for the smart contracts that will govern the clearing and settlement process will be architected to describe the functions of transaction validation, fund debiting/crediting between PSP nodes, and reconciliation.
+\end{enumerate}
+
+\subsection{Phase 3: Proof-of-Concept (PoC) Development}
+
+This phase involves the implementation of a functional prototype to demonstrate the core functionality of the proposed system. The PoC will consist of:
+
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width=0.95\textwidth]{transaction_flow.png}
+    \caption{End-to-End Transaction Flow: Depicts the 15-step process from QR code scanning to inter-PSP settlement on the blockchain. The sequence illustrates how the unified gateway routes the transaction and how smart contracts automate the clearing and settlement process.}
+    \label{fig:transaction_flow}
+\end{figure}
+
+\begin{enumerate}
+ \item \textbf{Simulated PSP Environments:}  Design and build two or more mock e-wallet provider environments. Each will have a separate account ledger for the user and a node on the blockchain network.
+    \item \textbf{Mobile App Stub:} A basic mobile application will be developed to emulate the consumer experience of scanning the unified QR code and authorising a payment.
+    \item \textbf{Deployment of a Blockchain Network:} A private blockchain network will be deployed utilizing a suitable platform (e.g. Hyperledger Fabric) The smart contracts defined in Phase~2 will be implemented (e.g., in Go or Node.js) and published on the network.
+    \item \textbf{Integration:}  The components will be integrated to replicate end-to-end transaction flow from QR code scan to inter-PSP settlement on the blockchain.
+\end{enumerate}
+
+\subsection{Phase 4: Evaluation and Validation}
+
+In the final phase, the PoC will be rigorously tested and evaluated against the objectives and requirements defined earlier. The evaluation will focus on:
+
+\begin{figure}[htpb!]
+    \centering
+    \includegraphics[scale=0.1]{smart_contract_logic.png}
+    \caption{Smart Contract Logic Flow: Shows the validation, debiting, crediting, and settlement process executed by the smart contracts. The flow ensures transaction integrity and accurate fund transfers between PSP ledgers.}
+    \label{fig:smart_contract}
+\end{figure}
+
+\begin{enumerate}
+ \item \textbf{Performance Evaluation:} We measure key performance indicators (KPIs) of the blockchain nodes such as transaction throughput (transactions per second), latency (time to finality) and resource utilization .
+    \item \textbf{Functional Testing} Verify that the end-to-end transaction flow operates correctly, and the settlement mechanism executed by the smart contracts is precise and dependable.
+    \item \textbf{Security Analysis.}  The paper discusses several attack vectors (such as double-spending and unauthorized access) in theory and assesses the robustness of the system according to the selected blockchain architecture and security protocols.
+    \item \textbf{Contrast:} The results will be compared with traditional settlement systems and the centralized designs of systems such as UPI, to show the advantages and possible trade-offs of the proposed blockchain based solution.
+\end{enumerate}
+
+\section{Research Overview and Mind Map}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{Y_UnifiedPay_Academic_MindMap_Vertical.png}
+    \caption{Comprehensive Research Overview: Vertical mind map illustrating the interconnections between problem statement, proposed solution, system architecture, research methodology (DSR), expected outcomes, and anticipated impact on Yemen's financial ecosystem.}
+    \label{fig:mindmap}
+\end{figure}
+% ==================== 7. Expected Outcomes ====================
+\section{Expected Outcomes and Contributions}
+
+The research is expected to have some important results and contribute to academic understanding and the practical growth of the financial technology sector in Yemen.
+
+\subsection{Expected Outcomes}
+
+\begin{enumerate}
+  \item \textbf{Detailed system architecture}: A detailed technical architecture of the Y-UnifiedPay system that provides a concrete path to full implementation.
+    \item \textbf{A Functional Proof-of-Concept (PoC):} A functioning prototype to show the technological possibility of a unified QR code and a blockchain backend for an interoperable payment system.
+    \item \textbf{Performance evaluation report:} A quantitative analysis of the PoC performance, providing empirical evidence on the efficiency and scalability of the proposed blockchain-based settlement method.
+    \item \textbf{Research paper:} A research paper ready for publication in a peer-reviewed conference/journal, outlining the approach, results and contributions of the study.
+\end{enumerate}
+
+\subsection{Contributions}
+
+\begin{description}[style=nextline, leftmargin=1cm]
+   \item[\textbf{Practical Contribution:}] Its main contribution is a real solution to a serious economic problem in Yemen. The suggested framework can lead to considerable gains in financial inclusion, lower transaction costs, and a more efficient retail payment system, and can be a building block for a stronger digital economy.
+   
+   \item[\textbf{Theoretical contribution:}] 
+    The academic contribution of this research is the new application of blockchain technology to achieve payment interoperability in a fragmented and low-resource environment. It continues the research on the national payment systems and proposes a decentralized settlement model alternative to the centralized designs of the systems such as UPI.
+    
+    \item[\textbf{Policy Contribution:}] The results and technological framework can be a helpful resource for Yemeni policy makers, central bank authorities and financial institutions, providing a clear and evidence-based roadmap to modernizing the country’s payment infrastructure.
+\end{description}
+
+% ==================== 8. Timeline ====================
+\section{Timeline / Work Plan}
+
+A structured work plan will be followed to ensure the timely completion of the research project. The project is anticipated to take \textbf{36 weeks}.
+
+\begin{table}[h!]
+\centering
+\caption{Research Project Timeline}
+\label{tab:timeline}
+\begin{tabular}{@{} p{2.5cm} p{8.5cm} p{3cm} @{}}
+\toprule
+\textbf{Phase} & \textbf{Activities} & \textbf{Duration (Weeks)} \\
+\midrule
+\textbf{Phase 1} & \textbf{Requirements Analysis \& Specification} & \textbf{1--5} \\
+ & -- Conduct literature and stakeholder analysis & \\
+ & -- Define functional and non-functional requirements & \\
+ & -- Finalize Software Requirements Specification (SRS) & \\
+\midrule
+\textbf{Phase 2} & \textbf{System Design \& Architecture} & \textbf{6--11} \\
+ & -- Design high-level system architecture (UML diagrams) & \\
+ & -- Design QR code data structure & \\
+ & -- Design blockchain network and smart contracts & \\
+\midrule
+\textbf{Phase 3} & \textbf{Proof-of-Concept (PoC) Development} & \textbf{12--28} \\
+ & -- Set up simulated PSP environments and blockchain network & \\
+ & -- Develop mobile application stub & \\
+ & -- Code and deploy smart contracts & \\
+ & -- Integrate and test system components & \\
+\midrule
+\textbf{Phase 4} & \textbf{Evaluation, Validation \& Documentation} & \textbf{29--36} \\
+ & -- Conduct performance and functional testing & \\
+ & -- Perform security and comparative analysis & \\
+ & -- Write final research paper and technical documentation & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==================== References ====================
+\newpage
+%\section*{References}
+\addcontentsline{toc}{section}{References}
+
+\begin{thebibliography}{8}
+
+\bibitem{sanaacenter2022}
+The Sana'a Center for Strategic Studies. (2022, March).
+\textit{Challenges and Prospects for Electronic Money and Payment Systems in Yemen}.
+Rethinking Yemen's Economy, No.~10.
+\url{https://sanaacenter.org/files/Rethinking_Yemens_Economy_No10_En.pdf}
+
+\bibitem{4atech2024}
+4A-Tech. (n.d.).
+\textit{Why Yemeni E-Wallets Offer Similar Services and How to Overcome the Challenges}.
+\url{https://www.4atech.net/blogs/index/why-yemeni-e-wallets-offer-similar-services-and-how-to-overcome-the-challenges}
+
+\bibitem{cornelli2024}
+Cornelli, G., et al. (2024).
+\textit{The Organisation of Digital Payments in India: Lessons from the Unified Payments Interface (UPI)}.
+Bank for International Settlements.
+\url{https://www.bis.org/publ/bppdf/bispap152_e_rh.pdf}
+
+\bibitem{mas2023}
+Monetary Authority of Singapore. (2023, October 31).
+\textit{Singapore Quick Response Code (SGQR)}.
+\url{https://www.mas.gov.sg/development/e-payments/sgqr}
+
+\bibitem{emvco2023}
+EMVCo. (n.d.).
+\textit{EMV\textsuperscript{\textregistered} QR Codes}.
+\url{https://www.emvco.com/emv-technologies/qr-codes/}
+
+\bibitem{phoenix2025}
+Phoenix Strategy Group. (2025, October 26).
+\textit{How Blockchain Enables Real-Time Settlement}.
+\url{https://www.phoenixstrategy.group/blog/blockchain-real-time-settlement}
+
+\bibitem{chainlink2026}
+Chainlink. (2026, January 30).
+\textit{Interoperable Smart Contracts: A Complete Guide}.
+\url{https://chain.link/article/interoperable-smart-contracts}
+
+\bibitem{zhang2025}
+Zhang, S., et al. (2025).
+\textit{Blockchain-based Inter-operator Settlement System}.
+ScienceDirect.
+\url{https://www.sciencedirect.com/science/article/pii/S2667295225000285}
+
+\end{thebibliography}
+
+\end{document}
