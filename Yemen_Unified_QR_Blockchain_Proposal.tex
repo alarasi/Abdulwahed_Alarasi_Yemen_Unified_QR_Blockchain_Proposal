@@ -1,4 +1,4 @@
-\documentclass[12pt, a4paper]{article}
+\documentclass[12pt,a4paper]{article}
 
 % ======================== Packages ========================
 \usepackage[utf8]{inputenc}
@@ -10,32 +10,50 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{longtable}
+\usepackage{tabularx}
 \usepackage{array}
 \usepackage{enumitem}
 \usepackage{hyperref}
+\usepackage{xurl}
 \usepackage{xcolor}
 \usepackage{fancyhdr}
 \usepackage{caption}
 \usepackage{amsmath}
-%\usepackage{natbib}
-\usepackage{url}
+\usepackage{amssymb}
 \usepackage{parskip}
 \usepackage{float}
+\usepackage{placeins}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
 
 % ======================== Settings ========================
+\definecolor{navy}{RGB}{28,56,94}
+\definecolor{teal}{RGB}{29,112,117}
+\definecolor{softblue}{RGB}{232,240,249}
+\definecolor{softgreen}{RGB}{232,245,239}
+\definecolor{softgold}{RGB}{252,246,225}
+\definecolor{softgray}{RGB}{244,245,247}
+\definecolor{softred}{RGB}{252,235,235}
+
 \hypersetup{
-    colorlinks=true,
-    linkcolor=blue!70!black,
-    citecolor=blue!70!black,
-    urlcolor=blue!70!black,
-    pdftitle={Research Proposal: A Unified Blockchain-Based QR Payment System for Yemen},
-    pdfauthor={Abdulwahed Al-Arasi}
+	colorlinks=true,
+	linkcolor=navy,
+	citecolor=navy,
+	urlcolor=teal,
+	pdftitle={Design and Evaluation of an Interoperable EMVCo QR Payment Architecture for Yemen},
+	pdfauthor={Abdulwahed Al-Arasi}
 }
 
+\urlstyle{same}
 \onehalfspacing
+\setlength{\emergencystretch}{3em}
+\setlist[itemize]{leftmargin=1.5em}
+\setlist[enumerate]{leftmargin=2em}
 
-\titleformat{\section}{\Large\bfseries}{\thesection.}{0.5em}{}
-\titleformat{\subsection}{\large\bfseries}{\thesubsection.}{0.5em}{}
+\titleformat{\section}{\Large\bfseries\color{navy}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\large\bfseries\color{navy}}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{navy}}{\thesubsubsection.}{0.5em}{}
 
 \pagestyle{fancy}
 \fancyhf{}
@@ -43,317 +61,678 @@
 \fancyhead[R]{\small\textit{\thepage}}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
-\setlength{\headheight}{13.6pt}
+\setlength{\headheight}{14.5pt}
 
+\newcommand{\systemname}{Y-UnifiedPay}
+\newcommand{\psp}{payment service provider (PSP)}
+\newcommand{\tps}{transactions per second (TPS)}
+
+\tikzset{
+	box/.style={draw=navy, rounded corners=2pt, thick, align=center, minimum height=1.05cm, text width=3.1cm, fill=softblue},
+	smallbox/.style={draw=navy, rounded corners=2pt, thick, align=center, minimum height=0.85cm, text width=2.5cm, fill=softblue, font=\small},
+	process/.style={draw=teal, rounded corners=2pt, thick, align=center, minimum height=0.95cm, text width=4.2cm, fill=softgreen},
+	decision/.style={diamond, draw=navy, thick, align=center, aspect=2.0, fill=softgold, inner sep=1.5pt, font=\small},
+	datastore/.style={cylinder, shape border rotate=90, aspect=0.25, draw=navy, thick, align=center, fill=softgray, minimum height=1.15cm, minimum width=2.6cm, font=\small},
+	arrow/.style={-{Latex[length=2.5mm]}, thick, draw=navy},
+	dashedarrow/.style={-{Latex[length=2.5mm]}, thick, dashed, draw=teal},
+	group/.style={draw=teal, rounded corners=4pt, dashed, thick, inner sep=8pt}
+}
 
 % ======================== Document ========================
 \begin{document}
-
-% -------------------- Title Page --------------------
-\begin{titlepage}
-    \centering
-    \vspace*{2cm}
-
-    {\LARGE\bfseries Research Proposal}\\[1.5cm]
-
-    {\Huge\bfseries A Unified, Blockchain-Based\\[0.3cm]
-    QR Payment System for Yemen}\\[0.5cm]
-
-    {\Large\textit{Y-UnifiedPay}}\\[3cm]
-
-    {\large
-    \begin{tabular}{rl}
-       \textbf{Author:}    & Abdulwahed Al-Arasi \\[0.3cm]
-        \textbf{Date:}      & July 2026 \\[0.3cm]
-        \textbf{Department:}   & Information Technology, Sana'a University \\[0.3cm]
-        \textbf{Program:}   & Master's Thesis Proposal \\[0.3cm]
-        \textbf{Supervisor:}    & Dr. Prof. Ahmed Al-Shalabi \\[0.3cm]
-        \textbf{Keywords:}  & Blockchain, QR Code, Payment Interoperability, \\
-                             & Smart Contracts, Financial Inclusion, Yemen \\
-    \end{tabular}
-    }
-
-    \vfill
-
-    \rule{\textwidth}{0.4pt}\\[0.3cm]
-    {\small Republic of Yemen}
-\end{titlepage}
-
-% -------------------- Table of Contents --------------------
-\newpage
-\tableofcontents
-\newpage
-
-% ==================== 1. Abstract ====================
-\section{Abstract}
-
-The electronic payment landscape in Yemen is very fragmented with many payment service providers (PSPs) working in silos requiring individual merchant accounts and QR codes. This is a big drag on access to finance, and it costs companies as well. In our work, we offer a new system called Y-UnifiedPay which unifies the payment process of multi-PSP by using a uniform QR code standard (EMVCo standards) and blockchain-based settlement mechanism. The system design consists of five layers – consumer apps, merchant point of sale terminals, a universal gateway, a permissioned blockchain network and PSP backend infrastructure. We followed the Design Science Research method in four stages (requirement analysis, system design, proof-of-concept development and evaluation) to provide a full system architecture, a functioning prototype, performance benchmarks and implementation instructions. Expected results include: reduced transaction costs, better merchant experience, improved consumer choice and faster financial inclusion in Yemen. The proposed 36 week timetable comprises a working prototype, a peer-reviewed research report and architectural documentation as deliverables.
-
-% ==================== 2. Introduction ====================
-\section{Introduction}
-
-
-Yemen’s economy remains mostly cash-based, a position that has been aggravated by years of violence and institutional instability. The percentage of the adult population without a financial account was 94\% in 2014, and just 3\% had access to digital payment methods \cite{sanaacenter2022}.  The digital payment ecosystem is severely underdeveloped and fragmented, although the adoption of e-money accounts has seen some growth, reaching 10\% of the population by 2019 \cite{sanaacenter2022}. Several e-wallet providers have appeared including Cash Wallet, Yemen Wallet and Jawali, but they operate in silos with poor integration and lack interoperability \cite{4atech2024}.
-
-Major problems are created by the lack of any integrated system. The plethora of payment choices confuses merchants, who are forced to accept only one or two providers, leaving a huge chunk of potential customers out. Consumers are therefore stuck with either many e-wallets or having to switch back to cash when their particular provider is not supported. The friction at the point of sale slows the uptake of digital payments and perpetuates reliance on a faltering cash economy.
-
-To solve this pressing problem, this study provides an innovative solution: \textbf{Y-UnifiedPay}, a blockchain-based platform that unifies QR code payments for all service providers in Yemen. Inspired by successful national unified payment interfaces, such as India’s UPI and Singapore’s SGQR \cite{cornelli2024, mas2023}, our system will introduce a single, standardized QR code shown by all merchants and used by all customers. The main innovation is the use of a permissioned blockchain to handle the difficult process of settlement between the numerous e-wallet providers. This strategy promises to provide a safe, transparent and highly efficient backbone for a truly interoperable national payment network.
-
-% ==================== 3. Problem Statement ====================
-\section{Problem Statement}
-
-The main problem that this research addresses is the \textbf{critical lack of interoperability in Yemen’s digital payment ecosystem}. You can see this in a couple ways:
-\begin{description}[style=nextline, leftmargin=1cm] \item[\textbf{Merchant Side Fragmentation:}] Points of Sale (POS) are flooded with proprietary QR codes from a proliferation of e-wallet firms. To receive payments from several customer bases, a merchant has to build up a commercial relationship with each provider, maintain multiple accounts and go through separate, typically manual, settlement and reconciliation processes. This complexity is a major deterrent, with most businesses supporting only a limited number of payment choices, limiting consumer choice and impeding market expansion \cite{4atech2024}.
-
-    \item[\textbf{Consumer Side Friction:}] Many times, a customer can’t even make a purchase because the merchant doesn’t accept his or her favorite e-wallet. This means they either have to have balances in various e-wallet apps, which is difficult and inefficient, or walk away from the digital transaction for cash. This friction in the last mile of the payment process erodes the ease promised by digital wallets and hinders the shift from a cash-dominant economy.
-
-    \item[\textbf{No Trusted Clearinghouse:}] The back-end infrastructure is also fragmented. There is no efficient, trusted, neutral mechanism to clear and settle transactions between different payment service providers (PSPs). This results in delayed settlements, increased operating expenses and a lack of transparency which further hinders collaboration and the creation of a unified national payment network.
-\end{description}
-The existing situation creates a vicious loop where merchants don’t accept all payment methods owing to complexity and customers don’t fully embrace digital payments due to restricted acceptance. This research immediately responds to this challenge by presenting a technology framework to develop a single interoperable system to benefit all stakeholders.
-
-% ==================== 4. Research Questions ====================
-\section{Research Questions and Objectives}
-
-To address the problem stated above, this research will be guided by the following primary question and objectives.
-
-\subsection{Primary Research Question}
-
-\begin{quote}
-\textit{How can a unified, blockchain-based QR payment system be designed and implemented to solve the problem of payment fragmentation and lack of interoperability among payment service providers in Yemen?}
-\end{quote}
-
-\subsection{Sub-Questions}
-
-In order to answer the main question the following sub-questions will be examined:
-
-\begin{enumerate}[label=\textbf{SQ\arabic*:}, leftmargin=1cm] \item What are the special technological, user and regulatory needs of a unified QR payment system in the unique economic and infrastructural context of Yemen?
-    \item  How to build one dynamic and interoperable QR code standard for the Yemeni market using the EMVCo Merchant-Presented QR Code Specification?
-    \item How to design a permissioned blockchain with smart contracts as a decentralized, automated clearing and settlement system for real-time, multi-provider transactions?
-    \item What is the appropriate system design for the proposed \textbf{Y-UnifiedPay} platform to provide security, scalability, and efficiency?
-\end{enumerate}
-
-\subsection{Research Objectives}
-
-The main objective of this project is to design, build and evaluate a prototype for Y-UnifiedPay system. Specific aims are:
-\begin{enumerate}[label=\textbf{O\arabic*:}, leftmargin=1.5cm] \item Undertake a comprehensive analysis of the existing digital payment landscape in Yemen, identifying the key stakeholders, challenges, and technical gaps.
-    \item To develop the entire architecture of the Y-UnifiedPay system including the front-end QR code generation and parsing logic and the back-end blockchain infrastructure including the consensus process and smart contract design.
-    \item To build a working proof of concept (PoC) prototype to demonstrate end-to-end transaction flow i.e. payment initiation via uniform QR code, and automatic settlement between two different dummy payment providers on the blockchain.
-    \item To evaluate the PoC on critical performance metrics such as time to finality of transactions, accuracy of settlement, and throughput of the system.
-    \item To create a precise technical specification and framework that can be adopted as a blueprint to a full-scale nationwide implementation.
-\end{enumerate}
-
-% ==================== 5. Literature Review ====================
-\section{Literature Review}
-This research is at the intersection of three critical areas: integrated payment systems, QR code payment standards, and blockchain technology for financial settlement. A literature review compiles the results from each of these domains to form the theoretical and practical basis for the proposed system.
-
-\subsection{Unified Payment Systems and Interoperability} 
-Interoperability of payment systems — the ability of different systems to work together seamlessly – is an important factor in the development of mature digital economies. The lack of interoperability is a well-documented barrier to financial inclusion and efficiency \cite{4atech2024}.   A handful of countries in turn have successfully introduced national single payment interfaces.
-
-India’s Unified Payments Interface (UPI) is a prime example, a system that has transformed the country’s digital payments, handling over 15 billion transactions a month \cite{cornelli2024}. The success of UPI is predicated on a four party paradigm (payer PSP, payee PSP, remitter bank, beneficiary bank) managed by a central infrastructure provider, the National Payments Corporation of India (NPCI). Similarly, Singapore’s SGQR, the world’s first unified payment QR code, merges many payment schemes into a single QR label, thereby simplifying operations for both merchants and consumers \cite{mas2023}.
-
-These efforts at the national level show the enormous advantages of a standardized, interoperable strategy. But they are often based on a centralized entity for settlement, which can be a bottleneck and a single point of failure. This research relies on the concepts of these successful solutions but suggests a decentralized alternative for the settlement layer.
-
-\subsection{QR Code Payment Standards: EMVCo}
-A QR code system is only truly interoperable if it is based on a common standard. EMV\textsuperscript{\textregistered} QR Code Specification for Payment Systems (EMV QRCPS) establishes a global and royalty-free standard for merchant-presented QR codes \cite{emvco2023}. It defines the data elements, encoding and format for QR codes for payment transactions. The specification defines two modes. Merchant-Presented Mode (MPM) and Consumer-Presented Mode (CPM) . With MPM, the merchant shows a static or dynamic QR code that the consumer scans to initiate the payment.
-
-The EMVCo standard is flexible in that it allows data for numerous payment systems to be included in a single QR code. This is the technical underpinning that allows systems like SGQR to exist. We want to use the EMVCo MPM standard in our proposed system; thus, the unified QR code will be interoperable in Yemen and possibly interoperable with worldwide payment networks in the future.
-
-\subsection{Blockchain for Payment Settlement}
-Traditionally, settlement of payments between financial institutions has occurred in batches through centralized clearing houses like Automated Clearing House (ACH) networks. It can be a laborious process and complex reconciliation, where funds can take days to finally settle. Blockchain technology is a game changer for payment settlement. A blockchain is a distributed, immutable ledger that may be used to record transactions between participants in a safe and transparent manner. The key advantages for payment settlement are:
-
-\begin{description}[style=nextline, leftmargin=1cm]
-  \item[\textbf{Settlement in Real-Time:}]  Unlike batch processing, transactions can be resolved in near real-time, releasing liquidity and lowering counterparty risk \cite{phoenix2025}.
-
-    \item[\textbf{Smart Contract Automation:}] Smart contracts are code-based protocols that execute, verify or enforce the negotiation or performance of a contract. They can be used to automate the whole clearing and settlement procedure. For instance, a smart contract can be configured to automatically transfer value between PSPs once the conditions of a payment transaction are validated on the blockchain \cite{chainlink2026}.
-
-    \item[\textbf{Transparency and Immutability. }] With a permissioned blockchain, all participants have one view of the transaction ledger that is cryptographically secured and immutable. This makes reconciliation and auditing a lot easier.
-\end{description}
-
-Academic studies have studied the application of blockchain in inter-operator settlement, demonstrating its promise in delivering a more efficient, traceable, and automated financial ecosystem \cite{zhang2025}. The research will utilize these concepts to develop a workable settlement system for Yemen’s fragmented e-wallet sector.
-
-% ==================== 6. Methodology ====================
-\section{Research Methodology}
-This research will be conducted through a \textbf{Design Science Research (DSR)} approach, which is an appropriate research methodology for developing and evaluating new creative IT artifacts to address real-world challenges. The DSR process will be divided into four different parts. \subsection{Phase 1: Requirements Analysis and Specification}
-
-The first phase will be about gathering and establishing functional and non-functional requirements of Y-UnifiedPay system. The activities for this phase are:
-\begin{enumerate} \item \textbf{Stakeholder Analysis} A detailed analysis of roles and responsibilities of key stakeholders in the Yemeni payment ecosystem including consumers, merchants, Payment Service Providers (PSPs) and regulatory bodies. This will be based on literature study and analysis of prior papers \cite{sanaacenter2022, 4atech2024}.
-    \item \textbf{Technical Analysis:}   We analyze in detail the technical specifications of the EMVCo QR standard \cite{emvco2023} and the main blockchain platforms that can be utilized for a permissioned financial network (e.g. Hyperledger Fabric, Corda, or a private Ethereum network).
-    \item \textbf{Specification of Requirements:} The outcome of this phase will be a detailed Software Requirements Specification (SRS) document. This document will clearly define the system features, user interactions, security procedures, performance benchmarks and regulatory issues.
-\end{enumerate}
-
-\subsection{Phase 2: System Design and Architecture}
-
-In this phase, the conceptual and technical architecture of the Y-UnifiedPay system will be designed based on the requirements defined in Phase~1. This involves:
-%\FloatBarrier
-\begin{figure}[ht!]
-    \centering
-    \includegraphics[width=0.95\textwidth]{system_architecture.png}
-    \caption{System Architecture of Y-UnifiedPay: Illustrating the main components from the consumer layer through the blockchain network. The unified QR gateway routes transactions to the appropriate payment service providers, which settle transactions via smart contracts on the permissioned blockchain.}
-    \label{fig:system_arch}
-\end{figure}
-
-\begin{enumerate}
-   \item \textbf{Architectural Modelling:} Design of the high level architecture of the system indicating the major components: the client side application (QR scanning), existing infrastructure of the PSP, unified QR gateway, and blockchain network The system structure and behavior will be visualized by UML diagrams such as use case diagrams, sequence diagrams, and component diagrams.
-    \item \textbf{Design of QR Code Structure:} Defining the data payload of the unified QR code, in line with the EMVCo standard, and adding the routing information essential for the multi-provider network.
-    \item \textbf{Smart Contract and Blockchain Architecture:} Design the permissioned blockchain network, including the choice of consensus algorithm (e.g., PBFT for high throughput). The logic for the smart contracts that will govern the clearing and settlement process will be architected to describe the functions of transaction validation, fund debiting/crediting between PSP nodes, and reconciliation.
-\end{enumerate}
-
-\subsection{Phase 3: Proof-of-Concept (PoC) Development}
-
-This phase involves the implementation of a functional prototype to demonstrate the core functionality of the proposed system. The PoC will consist of:
-
-\begin{figure}[ht!]
-    \centering
-    \includegraphics[width=0.95\textwidth]{transaction_flow.png}
-    \caption{End-to-End Transaction Flow: Depicts the 15-step process from QR code scanning to inter-PSP settlement on the blockchain. The sequence illustrates how the unified gateway routes the transaction and how smart contracts automate the clearing and settlement process.}
-    \label{fig:transaction_flow}
-\end{figure}
-
-\begin{enumerate}
- \item \textbf{Simulated PSP Environments:}  Design and build two or more mock e-wallet provider environments. Each will have a separate account ledger for the user and a node on the blockchain network.
-    \item \textbf{Mobile App Stub:} A basic mobile application will be developed to emulate the consumer experience of scanning the unified QR code and authorising a payment.
-    \item \textbf{Deployment of a Blockchain Network:} A private blockchain network will be deployed utilizing a suitable platform (e.g. Hyperledger Fabric) The smart contracts defined in Phase~2 will be implemented (e.g., in Go or Node.js) and published on the network.
-    \item \textbf{Integration:}  The components will be integrated to replicate end-to-end transaction flow from QR code scan to inter-PSP settlement on the blockchain.
-\end{enumerate}
-
-\subsection{Phase 4: Evaluation and Validation}
-
-In the final phase, the PoC will be rigorously tested and evaluated against the objectives and requirements defined earlier. The evaluation will focus on:
-
-\begin{figure}[htpb!]
-    \centering
-    \includegraphics[scale=0.1]{smart_contract_logic.png}
-    \caption{Smart Contract Logic Flow: Shows the validation, debiting, crediting, and settlement process executed by the smart contracts. The flow ensures transaction integrity and accurate fund transfers between PSP ledgers.}
-    \label{fig:smart_contract}
-\end{figure}
-
-\begin{enumerate}
- \item \textbf{Performance Evaluation:} We measure key performance indicators (KPIs) of the blockchain nodes such as transaction throughput (transactions per second), latency (time to finality) and resource utilization .
-    \item \textbf{Functional Testing} Verify that the end-to-end transaction flow operates correctly, and the settlement mechanism executed by the smart contracts is precise and dependable.
-    \item \textbf{Security Analysis.}  The paper discusses several attack vectors (such as double-spending and unauthorized access) in theory and assesses the robustness of the system according to the selected blockchain architecture and security protocols.
-    \item \textbf{Contrast:} The results will be compared with traditional settlement systems and the centralized designs of systems such as UPI, to show the advantages and possible trade-offs of the proposed blockchain based solution.
-\end{enumerate}
-
-\section{Research Overview and Mind Map}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.95\textwidth]{Y_UnifiedPay_Academic_MindMap_Vertical.png}
-    \caption{Comprehensive Research Overview: Vertical mind map illustrating the interconnections between problem statement, proposed solution, system architecture, research methodology (DSR), expected outcomes, and anticipated impact on Yemen's financial ecosystem.}
-    \label{fig:mindmap}
-\end{figure}
-% ==================== 7. Expected Outcomes ====================
-\section{Expected Outcomes and Contributions}
-
-The research is expected to have some important results and contribute to academic understanding and the practical growth of the financial technology sector in Yemen.
-
-\subsection{Expected Outcomes}
-
-\begin{enumerate}
-  \item \textbf{Detailed system architecture}: A detailed technical architecture of the Y-UnifiedPay system that provides a concrete path to full implementation.
-    \item \textbf{A Functional Proof-of-Concept (PoC):} A functioning prototype to show the technological possibility of a unified QR code and a blockchain backend for an interoperable payment system.
-    \item \textbf{Performance evaluation report:} A quantitative analysis of the PoC performance, providing empirical evidence on the efficiency and scalability of the proposed blockchain-based settlement method.
-    \item \textbf{Research paper:} A research paper ready for publication in a peer-reviewed conference/journal, outlining the approach, results and contributions of the study.
-\end{enumerate}
-
-\subsection{Contributions}
-
-\begin{description}[style=nextline, leftmargin=1cm]
-   \item[\textbf{Practical Contribution:}] Its main contribution is a real solution to a serious economic problem in Yemen. The suggested framework can lead to considerable gains in financial inclusion, lower transaction costs, and a more efficient retail payment system, and can be a building block for a stronger digital economy.
-   
-   \item[\textbf{Theoretical contribution:}] 
-    The academic contribution of this research is the new application of blockchain technology to achieve payment interoperability in a fragmented and low-resource environment. It continues the research on the national payment systems and proposes a decentralized settlement model alternative to the centralized designs of the systems such as UPI.
-    
-    \item[\textbf{Policy Contribution:}] The results and technological framework can be a helpful resource for Yemeni policy makers, central bank authorities and financial institutions, providing a clear and evidence-based roadmap to modernizing the country’s payment infrastructure.
-\end{description}
-
-% ==================== 8. Timeline ====================
-\section{Timeline / Work Plan}
-
-A structured work plan will be followed to ensure the timely completion of the research project. The project is anticipated to take \textbf{36 weeks}.
-
-\begin{table}[h!]
-\centering
-\caption{Research Project Timeline}
-\label{tab:timeline}
-\begin{tabular}{@{} p{2.5cm} p{8.5cm} p{3cm} @{}}
-\toprule
-\textbf{Phase} & \textbf{Activities} & \textbf{Duration (Weeks)} \\
-\midrule
-\textbf{Phase 1} & \textbf{Requirements Analysis \& Specification} & \textbf{1--5} \\
- & -- Conduct literature and stakeholder analysis & \\
- & -- Define functional and non-functional requirements & \\
- & -- Finalize Software Requirements Specification (SRS) & \\
-\midrule
-\textbf{Phase 2} & \textbf{System Design \& Architecture} & \textbf{6--11} \\
- & -- Design high-level system architecture (UML diagrams) & \\
- & -- Design QR code data structure & \\
- & -- Design blockchain network and smart contracts & \\
-\midrule
-\textbf{Phase 3} & \textbf{Proof-of-Concept (PoC) Development} & \textbf{12--28} \\
- & -- Set up simulated PSP environments and blockchain network & \\
- & -- Develop mobile application stub & \\
- & -- Code and deploy smart contracts & \\
- & -- Integrate and test system components & \\
-\midrule
-\textbf{Phase 4} & \textbf{Evaluation, Validation \& Documentation} & \textbf{29--36} \\
- & -- Conduct performance and functional testing & \\
- & -- Perform security and comparative analysis & \\
- & -- Write final research paper and technical documentation & \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-% ==================== References ====================
-\newpage
-%\section*{References}
-\addcontentsline{toc}{section}{References}
-
-\begin{thebibliography}{8}
-
-\bibitem{sanaacenter2022}
-The Sana'a Center for Strategic Studies. (2022, March).
-\textit{Challenges and Prospects for Electronic Money and Payment Systems in Yemen}.
-Rethinking Yemen's Economy, No.~10.
-\url{https://sanaacenter.org/files/Rethinking_Yemens_Economy_No10_En.pdf}
-
-\bibitem{4atech2024}
-4A-Tech. (n.d.).
-\textit{Why Yemeni E-Wallets Offer Similar Services and How to Overcome the Challenges}.
-\url{https://www.4atech.net/blogs/index/why-yemeni-e-wallets-offer-similar-services-and-how-to-overcome-the-challenges}
-
-\bibitem{cornelli2024}
-Cornelli, G., et al. (2024).
-\textit{The Organisation of Digital Payments in India: Lessons from the Unified Payments Interface (UPI)}.
-Bank for International Settlements.
-\url{https://www.bis.org/publ/bppdf/bispap152_e_rh.pdf}
-
-\bibitem{mas2023}
-Monetary Authority of Singapore. (2023, October 31).
-\textit{Singapore Quick Response Code (SGQR)}.
-\url{https://www.mas.gov.sg/development/e-payments/sgqr}
-
-\bibitem{emvco2023}
-EMVCo. (n.d.).
-\textit{EMV\textsuperscript{\textregistered} QR Codes}.
-\url{https://www.emvco.com/emv-technologies/qr-codes/}
-
-\bibitem{phoenix2025}
-Phoenix Strategy Group. (2025, October 26).
-\textit{How Blockchain Enables Real-Time Settlement}.
-\url{https://www.phoenixstrategy.group/blog/blockchain-real-time-settlement}
-
-\bibitem{chainlink2026}
-Chainlink. (2026, January 30).
-\textit{Interoperable Smart Contracts: A Complete Guide}.
-\url{https://chain.link/article/interoperable-smart-contracts}
-
-\bibitem{zhang2025}
-Zhang, S., et al. (2025).
-\textit{Blockchain-based Inter-operator Settlement System}.
-ScienceDirect.
-\url{https://www.sciencedirect.com/science/article/pii/S2667295225000285}
-
-\end{thebibliography}
-
+	
+	% -------------------- Title Page --------------------
+	\begin{titlepage}
+		\centering
+		\vspace*{1.5cm}
+		
+		{\LARGE\bfseries Research Proposal}\\[1.2cm]
+		
+		{\Huge\bfseries Design and Evaluation of an Interoperable\\[0.25cm]
+			EMVCo QR Payment Architecture for Yemen}\\[0.5cm]
+		
+		{\Large\bfseries Using a Permissioned Distributed Ledger for Inter-PSP Clearing}\\[0.7cm]
+		
+		{\Large\textit{Y-UnifiedPay}}\\[2.4cm]
+		
+		{\large
+			\renewcommand{\arraystretch}{1.35}
+			\begin{tabularx}{0.92\textwidth}{>{\bfseries\raggedleft\arraybackslash}p{3.2cm}X}
+				Author: & Abdulwahed Al-Arasi \\
+				Date: & July 2026 \\
+				Department: & Information Technology, Sana'a University \\
+				Program: & Master's Thesis Proposal \\
+				Supervisor: & Dr. Prof. Ahmed Al-Shalabi \\
+				Keywords: & Payment Interoperability; EMVCo QR Code; Permissioned Distributed Ledger; Inter-PSP Clearing; Financial Inclusion; Yemen \\
+			\end{tabularx}
+		}
+		
+		\vfill
+		\rule{\textwidth}{0.4pt}\\[0.3cm]
+		{\small Republic of Yemen}
+	\end{titlepage}
+	
+	\pagenumbering{roman}
+	\tableofcontents
+	\newpage
+	\listoffigures
+	\newpage
+	\listoftables
+	\newpage
+	\pagenumbering{arabic}
+	
+	% ==================== 1. Abstract ====================
+	\section{Abstract}
+	
+	Yemen's retail payment environment remains constrained by low financial inclusion, institutional fragmentation, uneven infrastructure, and limited interoperability among payment providers. Recent initiatives to strengthen national payment infrastructure make it important to examine interoperable retail-payment designs that can integrate existing providers without requiring consumers and merchants to adopt another proprietary wallet. This research proposes \systemname, an interoperable merchant-presented QR payment architecture based on the EMVCo Merchant-Presented Mode specification. Existing PSP applications will access the scheme through a common software development kit or application programming interface, while a high-availability gateway and PSP adapters will route payment authorisations. A permissioned distributed ledger will be evaluated as a shared inter-PSP clearing and audit layer, not as a substitute for customer-account ledgers or legal money settlement.
+	
+	The study will follow Design Science Research. It will identify requirements through document analysis and semi-structured stakeholder interviews; design an EMVCo-compatible domestic QR profile, governance model, security controls, and system architecture; implement a proof of concept with at least two simulated PSPs; and evaluate the resulting artifact. The proof of concept will preserve customer balances in PSP databases, use reservation-and-confirmation logic to prevent inconsistent debits, record inter-PSP obligations on the ledger, and expose an adapter for simulated prefunded settlement or future connection to an authorised Fast Payment System or Real-Time Gross Settlement system. The permissioned-ledger implementation will be compared with a centralised database baseline under equivalent workloads and hardware.
+	
+	Evaluation will cover functional correctness, throughput, end-to-end and commit latency, error rate, resource consumption, resilience, API and QR security, privacy, usability, auditability, and operational complexity. The intended outputs are a validated architecture, an EMVCo QR profile for the Yemeni context, a reproducible prototype and benchmark suite, and design principles for selecting between centralised and permissioned-ledger clearing arrangements. The study will not process real customer funds, claim legal settlement finality, or demonstrate nationwide deployment.
+	
+	% ==================== 2. Introduction ====================
+	\section{Introduction}
+	
+	Yemen has a heavily cash-based economy and limited access to formal financial services. Before the escalation of the current conflict, approximately 94\% of adults lacked a formal financial account and only a small share used digital payments \cite{alawlaqi2022}. By 2019, approximately three million Yemenis, or around 10\% of the population, held at least one formal financial account; electronic-money accounts represented only a portion of those accounts rather than 10\% of the total population \cite{alawlaqi2022}. The conflict subsequently deepened institutional, regulatory, monetary, and infrastructure fragmentation.
+	
+	A 2024 World Bank diagnostic describes continuing weaknesses in Yemen's financial sector, including payment-system constraints, limited inclusion, fragmented oversight, and operational risks \cite{worldbank2024diagnostics}. At the same time, the Yemen Financial Market Infrastructure and Inclusion Project announced in 2025 is intended to support a Fast Payment System (FPS), a Real-Time Gross Settlement (RTGS) system, interoperability, and stronger compliance controls \cite{worldbank2025project}. The proposed research is therefore positioned as a complementary design-and-evaluation study rather than a claim that no national-payment initiative exists.
+	
+	The practical problem addressed by this proposal is the absence of a publicly validated technical architecture showing how selected Yemeni PSPs could accept a common merchant-presented QR code, route transactions across provider boundaries, preserve PSP control over customer accounts, and produce auditable inter-PSP clearing records under constrained infrastructure. Industry commentary also identifies weak integration and limited differentiation among Yemeni e-wallet services, although such commentary is treated as contextual evidence rather than as a substitute for primary regulatory or empirical data \cite{quadatech2025}.
+	
+	The proposed artifact, \systemname, separates four functions that are often incorrectly combined: QR-code representation, payment authorisation, inter-PSP clearing, and final money settlement. EMVCo supplies the QR payload structure; PSPs retain customer authentication and account management; a shared gateway performs routing; and a permissioned ledger is assessed as one option for recording and reconciling inter-PSP obligations. Final settlement remains dependent on an authorised settlement asset and institution, such as prefunded settlement accounts or an external FPS/RTGS arrangement. This separation prevents the prototype from presenting a blockchain record as if it were legally final transfer of money.
+	
+	% ==================== 3. Problem Statement and Gap ====================
+	\section{Problem Statement and Research Gap}
+	
+	\subsection{Operational Problem}
+	
+	The proposed research addresses four related deficiencies:
+	
+	\begin{description}[style=nextline,leftmargin=1.1cm]
+		\item[\textbf{Merchant acceptance fragmentation:}] A merchant may need different commercial agreements, QR labels, accounts, and reconciliation processes to accept payments from several providers. This raises onboarding and operational costs and limits acceptance coverage.
+		
+		\item[\textbf{Consumer payment friction:}] A customer may be unable to pay when the merchant does not support the customer's PSP. Requiring multiple funded wallets weakens the convenience of digital payments and encourages fallback to cash.
+		
+		\item[\textbf{Integration and reconciliation gaps:}] Provider-specific APIs, identifiers, data models, and operational procedures complicate routing, dispute handling, duplicate prevention, reconciliation, and auditing across PSP boundaries.
+		
+		\item[\textbf{Governance and trust allocation:}] A national or multi-provider arrangement requires explicit rules for membership, certificate issuance and revocation, technical standards, fees, liability, data access, dispute resolution, liquidity management, and settlement. A technology platform cannot replace these institutional arrangements.
+	\end{description}
+	
+	\subsection{Research Gap}
+	
+	UPI demonstrates a real-time interoperable payment network, whereas SGQR demonstrates consolidation of multiple payment schemes into one merchant QR label \cite{cornelli2024,mas2023}. These examples operate at different architectural layers and cannot be treated as equivalent settlement systems. EMVCo provides syntactic interoperability for QR payloads, but it does not by itself provide scheme membership, routing, authorisation, funds transfer, foreign exchange, or legal settlement \cite{emvco2020,emvcoknowledge2020}.
+	
+	Existing literature and technical documentation show that permissioned ledgers can support shared records, endorsement policies, ordered transaction commitment, and restricted data sharing. They do not establish that a ledger is automatically faster, cheaper, legally final, or preferable to a central database in Yemen. The unresolved research gap is therefore a context-specific, empirically evaluated design that distinguishes payment layers and measures the trade-offs between a centralised clearing reference architecture and a permissioned-ledger clearing architecture.
+	
+	% ==================== 4. Questions and Objectives ====================
+	\section{Research Questions and Objectives}
+	
+	\subsection{Primary Research Question}
+	
+	\begin{quote}
+		\textit{How can an interoperable merchant-presented QR payment architecture be designed for selected Yemeni payment service providers, and what performance, security, governance, auditability, and operational trade-offs arise when a permissioned distributed ledger is used for inter-PSP clearing instead of a centralised reference architecture?}
+	\end{quote}
+	
+	\subsection{Sub-Questions}
+	
+	\begin{enumerate}[label=\textbf{SQ\arabic*:}]
+		\item What functional, non-functional, user, infrastructure, regulatory, governance, privacy, and security requirements apply to an interoperable QR payment scheme in the Yemeni context?
+		\item How should an EMVCo Merchant-Presented Mode domestic QR profile, PSP integration API, and transaction-routing model be designed to support both static and dynamic merchant QR use cases?
+		\item How can a permissioned ledger record and reconcile inter-PSP obligations without placing customer balances or unnecessary personal data on a shared ledger, and without misrepresenting technical commitment as legal settlement finality?
+		\item How does the permissioned-ledger prototype compare with a centralised database baseline in functional correctness, throughput, latency, resilience, resource consumption, auditability, privacy, security, and operational complexity?
+		\item Which governance, liquidity, dispute, onboarding, and settlement arrangements would be required before the architecture could move beyond a laboratory proof of concept?
+	\end{enumerate}
+	
+	\subsection{Research Objectives}
+	
+	\begin{enumerate}[label=\textbf{O\arabic*:}]
+		\item Analyse the Yemeni payment context and elicit validated requirements from documentary evidence and relevant stakeholders.
+		\item Define an EMVCo-compatible Yemeni merchant-presented QR profile and integration specification for existing PSP applications and merchant systems.
+		\item Design a layered architecture that separates customer-account processing, routing, clearing, reconciliation, and external money settlement.
+		\item Implement a reproducible proof of concept with at least two simulated PSPs, a clustered gateway, a centralised reference database, and a permissioned-ledger clearing implementation.
+		\item Evaluate the two implementations using equivalent test workloads and documented functional, performance, resilience, security, privacy, usability, and operational criteria.
+		\item Derive design principles, limitations, and a staged adoption framework for regulators, PSPs, infrastructure operators, and researchers.
+	\end{enumerate}
+	
+	% ==================== 5. Scope and Terminology ====================
+	\section{Research Scope, Assumptions, and Terminology}
+	
+	\subsection{In Scope}
+	
+	\begin{itemize}
+		\item Merchant-presented static and dynamic QR payments using an EMVCo-compatible domestic profile.
+		\item Integration through existing PSP applications or SDK/API adapters; no mandatory new consumer wallet.
+		\item At least two simulated PSP environments with separate customer and merchant account databases.
+		\item Cross-PSP payment authorisation, reservation, confirmation, rejection, timeout, reversal, and reconciliation flows.
+		\item A permissioned-ledger implementation for inter-PSP obligation recording and a centralised database baseline implementing the same business rules.
+		\item Simulated prefunded PSP settlement positions and an external settlement adapter interface.
+		\item Functional, performance, resilience, security, privacy, usability, governance, and auditability evaluation.
+	\end{itemize}
+	
+	\subsection{Out of Scope}
+	
+	\begin{itemize}
+		\item Processing real customer funds or connecting to production PSP systems.
+		\item Claiming legal settlement finality, regulatory approval, or nationwide readiness.
+		\item Issuing a cryptocurrency, stablecoin, central bank digital currency, or new monetary asset.
+		\item Replacing PSP customer ledgers, KYC systems, sanctions screening, or AML/CFT controls.
+		\item Cross-border payments, foreign-exchange settlement, card acquiring, or consumer-presented QR mode.
+		\item Measuring an actual increase in national financial inclusion within the thesis period.
+	\end{itemize}
+	
+	\subsection{Core Terminology}
+	
+	\begin{table}[H]
+		\centering
+		\caption{Operational Definitions Used in the Study}
+		\label{tab:definitions}
+		\begin{tabularx}{\textwidth}{@{}p{3.1cm}X@{}}
+			\toprule
+			\textbf{Term} & \textbf{Definition in This Proposal} \\
+			\midrule
+			Payment authorisation & The payer PSP authenticates the customer, validates the instruction, and places a reservation on the customer's funds. \\
+			Clearing & The validation, exchange, matching, and calculation of obligations between the payer PSP and payee PSP. \\
+			Ledger commitment & A technically final record in the prototype ledger after endorsement, ordering, validation, and commit. It is not automatically legal money settlement. \\
+			Money settlement & The discharge of PSP obligations using an authorised settlement asset and settlement institution, such as prefunded accounts, FPS, or RTGS. \\
+			Reconciliation & Verification that PSP customer ledgers, gateway records, clearing records, and settlement records agree. \\
+			Interoperability & The ability of different PSPs to exchange payment instructions and complete an agreed transaction flow using common technical, operational, and governance rules. \\
+			\bottomrule
+		\end{tabularx}
+	\end{table}
+	
+	The distinction between ledger commitment and money settlement follows the principle that payment infrastructures require a clear legal basis, an identified settlement asset, and a defined point of finality \cite{cpmiiosco2012}. In the proof of concept, all monetary settlement is explicitly simulated.
+	
+	% ==================== 6. Literature Review ====================
+	\section{Literature Review}
+	
+	\subsection{Yemen's Payment-System Context}
+	
+	The Sana'a Center study describes a cash-dominant economy, limited formal access, weak e-payment infrastructure, and serious institutional and regulatory fragmentation \cite{alawlaqi2022}. The World Bank's 2024 diagnostic provides a more recent system-level assessment and highlights the need for stronger financial infrastructure, oversight, inclusion, and resilience \cite{worldbank2024diagnostics}. The 2025 infrastructure project further indicates that interoperability, FPS, RTGS, AML/CFT compliance, and wider access are active development priorities \cite{worldbank2025project}. These sources justify the relevance of an interoperability study but also require the proposal to avoid presenting the country as having no payment-modernisation activity.
+	
+	\subsection{Interoperability Layers: UPI and SGQR}
+	
+	UPI is a real-time payment arrangement that coordinates payer and payee PSPs, banks, and a central infrastructure operator \cite{cornelli2024}. SGQR is a common merchant QR label that consolidates multiple participating payment schemes; it does not itself perform the complete authorisation and settlement functions of UPI \cite{mas2023}. The distinction suggests that a Yemeni design should separately specify:
+	
+	\begin{enumerate}
+		\item the QR representation layer;
+		\item the routing and API layer;
+		\item the PSP authorisation and customer-ledger layer;
+		\item the inter-PSP clearing and reconciliation layer; and
+		\item the external money-settlement layer.
+	\end{enumerate}
+	
+	\subsection{EMVCo Merchant-Presented QR Codes}
+	
+	The EMVCo Merchant-Presented Mode specification defines a common payload format and data objects for merchant-presented QR payments \cite{emvco2020}. It supports static and dynamic use cases and can carry identifiers for multiple payment programmes. However, QR compatibility is only one part of end-to-end interoperability. Scheme rules, PSP membership, routing, authentication, fraud controls, dispute management, and settlement remain outside the QR payload specification \cite{emvcoknowledge2020}. The proposed domestic profile will therefore specify mandatory Yemeni scheme fields, routing identifiers, amount and currency rules, transaction identifiers, expiry for dynamic QR codes, and CRC validation, while excluding unnecessary personal data.
+	
+	\subsection{Permissioned Ledgers for Clearing and Audit}
+	
+	A permissioned ledger can provide a replicated record across identified organisations, explicit endorsement policies, ordered transaction commitment, and cryptographic audit evidence. Hyperledger Fabric separates proposal endorsement, ordering, validation, and commitment. Its current architecture supports Raft crash-fault-tolerant ordering and, from Fabric 3.0, SmartBFT ordering for environments that require Byzantine fault tolerance \cite{fabricordering2026}. The choice between these mechanisms must follow the threat model rather than a generic claim that PBFT is always appropriate.
+	
+	Fabric private data collections can restrict selected data to authorised organisations while storing hashes on the channel ledger \cite{fabricprivate2026}. This feature reduces unnecessary disclosure but does not eliminate privacy risk, particularly where low-entropy values could be guessed. The proposed design therefore keeps customer identities and balances off-chain and stores only the minimum data needed for inter-PSP clearing and audit.
+	
+	A distributed ledger does not by itself create a settlement asset or legal finality. CPMI-IOSCO principles require a clear legal basis, defined settlement finality, adequate liquidity arrangements, and an appropriate settlement asset \cite{cpmiiosco2012}. Accordingly, this study evaluates the ledger as a clearing and shared-record mechanism and uses simulated prefunded PSP positions only for laboratory testing.
+	
+	\subsection{Design Science and Evaluation}
+	
+	Design Science Research is appropriate when the research contribution is an artifact that is built and evaluated to address a relevant problem \cite{hevner2004}. The process model of Peffers et al. includes problem identification, objectives for a solution, design and development, demonstration, evaluation, and communication \cite{peffers2007}. The methodology in this proposal maps those activities into four scheduled phases while retaining feedback from evaluation to redesign.
+	
+	Hyperledger Caliper supports repeatable measurement of throughput, latency percentiles, and resource consumption for blockchain workloads \cite{caliper2026}. It will be combined with gateway-level instrumentation so that the study reports both ledger commit latency and complete end-to-end payment latency.
+	
+	% ==================== 7. Proposed Artifact ====================
+	\section{Proposed Artifact and System Architecture}
+	
+	\subsection{Design Principles}
+	
+	The proposed artifact will follow these principles:
+	
+	\begin{enumerate}[label=\textbf{DP\arabic*:}]
+		\item \textbf{Layer separation:} QR representation, authorisation, routing, clearing, and settlement are separate functions with explicit interfaces.
+		\item \textbf{PSP custody of customer data:} Customer identities, credentials, balances, and detailed account records remain within each PSP.
+		\item \textbf{No mandatory new wallet:} Existing PSP applications integrate through a common SDK/API profile.
+		\item \textbf{Data minimisation:} The shared ledger stores only inter-PSP clearing data, hashes, timestamps, status, and audit evidence required by the scheme.
+		\item \textbf{Failure-safe processing:} Customer funds are reserved before cross-PSP clearing and finalised only after a confirmed clearing commit; failed operations release the reservation.
+		\item \textbf{Idempotency and replay protection:} Each instruction uses a unique transaction identifier, nonce, expiry, signatures, and idempotency controls.
+		\item \textbf{High availability without false decentralisation claims:} The gateway is deployed as a stateless cluster, while trust distribution and ordering are evaluated separately.
+		\item \textbf{Governance before technology:} Membership, certificates, endorsement, liability, fees, disputes, liquidity, and settlement rules are explicit design components.
+	\end{enumerate}
+	
+	\subsection{Layered Architecture}
+	
+	\begin{figure}[H]
+		\centering
+		\begin{tikzpicture}[node distance=0.52cm]
+			\node[process, text width=13.0cm, font=\small] (channels) {\textbf{Channel and Governance Layer:} Existing PSP applications for customer authentication and QR scanning; merchant POS/app for static or dynamic EMVCo QR creation; scheme-operator console for membership, monitoring, and disputes.};
+			
+			\node[process, text width=13.0cm, font=\small, below=of channels] (gateway) {\textbf{High-Availability Gateway Layer:} QR parsing and validation, routing, digital signatures, idempotency, rate limiting, timeout handling, and auditable events.};
+			
+			\node[process, text width=13.0cm, font=\small, below=of gateway, fill=softblue, draw=navy] (psps) {\textbf{PSP-Controlled Account Layer:} Payer PSP adapter, customer authentication, reservation/finalisation logic, and customer ledger; payee PSP adapter, merchant validation, post-commit crediting, and merchant ledger.};
+			
+			\node[process, text width=13.0cm, font=\small, below=of psps, fill=softgray, draw=navy] (clearing) {\textbf{Clearing Layer Evaluated in Two Implementations:} (A) permissioned Hyperledger Fabric network with peers, orderers, CA/MSP, endorsement policies, chaincode, and private data; (B) centralised relational-database baseline using the same API, state model, and business rules.};
+			
+			\node[process, text width=13.0cm, font=\small, below=of clearing, fill=softgold, draw=navy] (settlement) {\textbf{External Settlement Layer:} Simulated prefunded PSP positions in the proof of concept, with an adapter for future connection to an authorised FPS, RTGS, or settlement institution.};
+			
+			\draw[arrow] (channels) -- (gateway);
+			\draw[arrow] (gateway) -- (psps);
+			\draw[arrow] (psps) -- (clearing);
+			\draw[arrow] (clearing) -- (settlement);
+		\end{tikzpicture}
+		\caption{Y-UnifiedPay Architecture. Customer and merchant balances remain in PSP-controlled domains. The study compares two clearing implementations, while real money settlement remains external to the proof of concept.}
+		\label{fig:architecture}
+	\end{figure}
+	
+	\subsection{QR Profile}
+	
+	The domestic merchant-presented QR profile will be derived from EMVCo MPM Version 1.1 and will define:
+	
+	\begin{itemize}
+		\item mandatory payload format and point-of-initiation method;
+		\item domestic scheme identifier and PSP routing identifier;
+		\item merchant identifier, merchant category, country, and transaction currency;
+		\item optional amount for static QR and mandatory amount for dynamic QR;
+		\item a unique payment reference, timestamp, and expiry for dynamic QR;
+		\item CRC validation and canonical encoding rules;
+		\item prohibited fields, including direct customer credentials and unnecessary personally identifiable information; and
+		\item versioning and backward-compatibility rules.
+	\end{itemize}
+	
+	The study will test both static merchant QR codes, in which the payer enters or confirms the amount, and dynamic QR codes generated for a specific transaction. Syntactic compliance will not be described as automatic worldwide acceptance because network and scheme interoperability require additional agreements.
+	
+	\subsection{Cross-PSP Transaction Model}
+	
+	\begin{figure}[H]
+		\centering
+		\resizebox{!}{0.68\textheight}{%
+			\begin{tikzpicture}[node distance=0.42cm]
+				\node[process,font=\small,minimum height=0.78cm] (s1) {1. Merchant POS creates or displays a valid EMVCo QR payload};
+				\node[process,font=\small,minimum height=0.78cm, below=of s1] (s2) {2. Customer scans using the existing payer-PSP application};
+				\node[process,font=\small,minimum height=0.78cm, below=of s2] (s3) {3. App validates CRC, scheme, amount, expiry, and merchant information};
+				\node[process,font=\small,minimum height=0.78cm, below=of s3] (s4) {4. Payer PSP authenticates the customer and reserves funds};
+				\node[process,font=\small,minimum height=0.78cm, below=of s4] (s5) {5. Gateway validates signature, membership, nonce, and idempotency key};
+				\node[process,font=\small,minimum height=0.78cm, below=of s5] (s6) {6. Clearing engine validates PSP limits and records an inter-PSP obligation};
+				\node[decision, below=0.58cm of s6] (d1) {Committed and valid?};
+				\node[process,font=\small,minimum height=0.78cm, below left=0.62cm and 1.15cm of d1, fill=softred, draw=red!70!black, text width=3.8cm] (fail) {Release reservation, record failure, and notify both sides};
+				\node[process,font=\small,minimum height=0.78cm, below right=0.62cm and 1.15cm of d1, text width=3.8cm] (ok) {Finalise payer debit and credit merchant after confirmed commit};
+				\node[process,font=\small,minimum height=0.78cm, below=1.42cm of d1] (s7) {7. Reconcile records and export gross or net PSP obligations to the settlement adapter};
+				
+				\draw[arrow] (s1) -- (s2);
+				\draw[arrow] (s2) -- (s3);
+				\draw[arrow] (s3) -- (s4);
+				\draw[arrow] (s4) -- (s5);
+				\draw[arrow] (s5) -- (s6);
+				\draw[arrow] (s6) -- (d1);
+				\draw[arrow] (d1) -| node[pos=0.25,above,font=\scriptsize]{No} (fail);
+				\draw[arrow] (d1) -| node[pos=0.25,above,font=\scriptsize]{Yes} (ok);
+				\draw[arrow] (fail) |- (s7);
+				\draw[arrow] (ok) |- (s7);
+				
+				\node[draw=teal, dashed, rounded corners=2pt, align=left, text width=4.1cm, right=1.15cm of s4, fill=softgray, font=\scriptsize] (note) {The smart contract never reads or debits a customer's wallet balance. It validates PSP-level authorisation evidence and clearing rules.};
+				\draw[dashedarrow] (note.west) -- (s4.east);
+			\end{tikzpicture}%
+		}
+		\caption{Cross-PSP Transaction Flow. Reservation-and-confirmation logic prevents a customer debit from being treated as final before the clearing record is committed.}
+		\label{fig:transactionflow}
+	\end{figure}
+	
+	For a same-PSP transaction, the PSP may process the transaction internally without creating an inter-PSP obligation. The system can still emit a scheme audit event if required by governance rules.
+	
+	\subsection{Ledger Data Model}
+	
+	The public or shared portion of a clearing record will be limited to fields such as:
+	
+	\begin{itemize}
+		\item transaction identifier and idempotency key hash;
+		\item payer PSP and payee PSP identifiers;
+		\item amount, currency, and fee components;
+		\item authorisation evidence hash and endorsement metadata;
+		\item status transitions and timestamps;
+		\item settlement cycle or batch identifier; and
+		\item reversal or dispute linkage where applicable.
+	\end{itemize}
+	
+	Customer names, phone numbers, credentials, account balances, and detailed KYC records will not be written to the shared ledger. Sensitive bilateral fields will be kept off-chain or, where technically justified, within Fabric private data collections with access and retention rules.
+	
+	\subsection{Network and Consensus Choice}
+	
+	The reference permissioned implementation will use Hyperledger Fabric 3.x. Raft will be the primary ordering configuration because the initial laboratory threat model assumes authenticated organisations and prioritises tolerance of infrastructure failure. A SmartBFT configuration may be evaluated as a sensitivity case where the threat model includes compromised orderer organisations. The study will document the peer, orderer, CA/MSP, endorsement, channel, private-data, block-size, and timeout configurations so the experiment can be reproduced.
+	
+	\subsection{Governance Model}
+	
+	The technology design will be accompanied by a scheme governance specification covering:
+	
+	\begin{itemize}
+		\item neutral operator and regulatory oversight roles;
+		\item eligibility and technical certification for PSP membership;
+		\item certificate issuance, rotation, suspension, and revocation;
+		\item endorsement and change-management policies;
+		\item transaction fees, clearing limits, prefunding, and liquidity alerts;
+		\item settlement windows and the authorised settlement institution;
+		\item consumer protection, error resolution, refunds, reversals, and disputes;
+		\item audit access, log retention, privacy obligations, and breach reporting; and
+		\item business continuity, exit, and participant-default procedures.
+	\end{itemize}
+	
+	% ==================== 8. Methodology ====================
+	\section{Research Methodology}
+	
+	\subsection{Design Science Research Strategy}
+	
+	The study will use Design Science Research to build and evaluate a set of related artifacts: the QR profile, architecture, governance model, threat model, smart-contract logic, centralised baseline, permissioned-ledger prototype, and evaluation framework. The four project phases map to the DSR activities shown in Figure~\ref{fig:dsr}.
+	
+	\begin{figure}[H]
+		\centering
+		\resizebox{\textwidth}{!}{%
+			\begin{tikzpicture}[node distance=0.95cm]
+				\node[smallbox, text width=3.15cm] (p1) {\textbf{Phase 1}\\Problem identification and requirements\\Weeks 1--7\\\emph{Output: requirements baseline}};
+				\node[smallbox, right=of p1, text width=3.15cm] (p2) {\textbf{Phase 2}\\Objectives, design, and expert review\\Weeks 8--14\\\emph{Output: reviewed design}};
+				\node[smallbox, right=of p2, text width=3.15cm] (p3) {\textbf{Phase 3}\\Development and demonstration\\Weeks 15--27\\\emph{Output: integrated PoC}};
+				\node[smallbox, right=of p3, text width=3.15cm] (p4) {\textbf{Phase 4}\\Evaluation, redesign, and communication\\Weeks 28--36\\\emph{Output: evidence and thesis}};
+				
+				\draw[arrow] (p1) -- (p2);
+				\draw[arrow] (p2) -- (p3);
+				\draw[arrow] (p3) -- (p4);
+				\draw[dashedarrow] (p4.south) .. controls +(0,-0.85) and +(0,-0.85) .. node[below,font=\scriptsize]{Evaluation feedback and artifact refinement} (p2.south);
+			\end{tikzpicture}%
+		}
+		\caption{Mapping of the 36-week work plan to the Design Science Research process.}
+		\label{fig:dsr}
+	\end{figure}
+	
+	\subsection{Phase 1: Problem Identification and Requirements Analysis}
+	
+	\subsubsection{Document Analysis}
+	
+	The study will analyse peer-reviewed literature, EMVCo documentation, payment-system standards, Yemeni financial-sector reports, available regulations, and official infrastructure-project documents. A structured extraction form will record requirements, assumptions, stakeholder roles, risks, and unresolved issues.
+	
+	\subsubsection{Stakeholder Interviews}
+	
+	Subject to access and university ethics approval, the study will target approximately 12--20 participants selected purposively from PSP or bank technology teams, payment-system or regulatory specialists, merchants or payment agents, and cybersecurity or fintech experts. Semi-structured interviews will explore current workflows, interoperability barriers, infrastructure limits, dispute handling, privacy, security, governance, and adoption constraints. The sample size may be adjusted based on access and thematic saturation.
+	
+	\subsubsection{Requirements Validation}
+	
+	Interview and document findings will be coded thematically using a transparent codebook and traceability matrix \cite{braunclarke2006}. Draft requirements will be reviewed by available domain experts. Conflicting requirements will be recorded rather than silently merged, and unresolved regulatory questions will be marked as assumptions or limitations.
+	
+	\subsection{Phase 2: Artifact Design}
+	
+	This phase will produce:
+	
+	\begin{itemize}
+		\item functional and non-functional requirements;
+		\item an EMVCo MPM domestic profile;
+		\item API contracts and PSP adapter specifications;
+		\item component, deployment, sequence, state, and data models;
+		\item a governance and operating-rule model;
+		\item a clearing and external settlement model;
+		\item a STRIDE-based threat model and control catalogue; and
+		\item measurable acceptance criteria for each research objective.
+	\end{itemize}
+	
+	The design will undergo an expert walkthrough before implementation. Findings will be categorised as critical, major, or minor and tracked to closure or documented as accepted limitations.
+	
+	\subsection{Phase 3: Proof-of-Concept Development}
+	
+	The proof of concept will include:
+	
+	\begin{enumerate}
+		\item \textbf{Simulated PSPs:} At least two independent PSP services with separate customer and merchant ledgers, authentication stubs, reservation logic, transaction states, and reconciliation reports.
+		\item \textbf{Merchant and consumer stubs:} A merchant interface for static or dynamic QR creation and a consumer interface integrated with the payer PSP for scanning and confirmation.
+		\item \textbf{Gateway cluster:} Stateless gateway instances behind a load balancer, implementing routing, mutual TLS, signatures, rate limits, idempotency, timeout handling, and audit events.
+		\item \textbf{Centralised baseline:} A reference clearing service using a relational database and the same API, validation, and state-transition rules as the ledger implementation.
+		\item \textbf{Permissioned clearing network:} A Fabric network with multiple organisations, peers, ordering nodes, CAs/MSPs, endorsement policies, chaincode, commit-event handling, and private data where justified.
+		\item \textbf{Settlement simulation:} PSP-level prefunded simulation balances and an adapter that exports obligations for gross or net settlement. No real funds will be transferred.
+		\item \textbf{Automation and observability:} Containerised deployment, version-controlled configuration, structured logs, metrics, and scripted tests.
+	\end{enumerate}
+	
+	\subsection{Phase 4: Evaluation and Validation}
+	
+	\subsubsection{Functional Evaluation}
+	
+	Automated and manual test cases will cover at least:
+	
+	\begin{itemize}
+		\item same-PSP and cross-PSP payments;
+		\item static and dynamic QR codes;
+		\item insufficient customer funds and insufficient PSP settlement capacity;
+		\item invalid CRC, unsupported scheme, altered amount, and expired QR code;
+		\item duplicate submission, replay, out-of-order callback, and idempotent retry;
+		\item payer PSP, payee PSP, gateway, peer, or orderer unavailability;
+		\item timeout, reservation release, reversal, refund, and dispute reference; and
+		\item reconciliation across PSP, gateway, clearing, and settlement-simulation records.
+	\end{itemize}
+	
+	Correctness will be assessed using expected state transitions, balance invariants, duplicate-prevention assertions, and end-to-end record reconciliation.
+	
+	\subsubsection{Performance Evaluation}
+	
+	The centralised and permissioned-ledger implementations will run on equivalent documented hardware and workloads. After a warm-up period, each workload will be repeated multiple times at increasing offered rates until saturation. The study will report:
+	
+	\begin{itemize}
+		\item successful transaction throughput;
+		\item end-to-end latency at median, P95, and P99;
+		\item ledger endorsement, ordering, and commit latency;
+		\item failure and timeout rates;
+		\item CPU, memory, disk, and network consumption;
+		\item scaling behaviour as clients and organisations increase; and
+		\item recovery time following selected component failures.
+	\end{itemize}
+	
+	Hyperledger Caliper will generate ledger workloads and performance indicators, while gateway and PSP instrumentation will measure the complete payment path \cite{caliper2026}. Block size, batch timeout, endorsement policy, database, connection pool, and client-concurrency settings will be reported to avoid irreproducible benchmark claims.
+	
+	\subsubsection{Security and Privacy Evaluation}
+	
+	A STRIDE-based threat model will address QR substitution, payload tampering, replay, duplicate submission, forged PSP requests, compromised credentials, malicious insiders, unauthorised ledger queries, key theft, denial of service, API abuse, privacy leakage, and partial failure. API review will use the OWASP API Security Top 10 as an assessment checklist \cite{owasp2023}. Controls to be tested include mutual TLS, certificate revocation, digital signatures, least privilege, idempotency keys, nonces, expiry, input validation, rate limiting, audit logs, secret management, and data minimisation.
+	
+	The analysis will clearly distinguish controls demonstrated by the prototype from controls that require production infrastructure, such as hardware security modules, independent security operations, regulatory supervision, and formal certification.
+	
+	\subsubsection{Usability and Expert Validation}
+	
+	A small task-based evaluation, subject to ethics approval, will assess merchant QR creation and customer payment completion. Measures will include task completion, errors, completion time, and the System Usability Scale where appropriate \cite{brooke1996}. Domain experts will review architecture clarity, governance feasibility, auditability, and operational fit. These results will support usability and practicality claims but will not be presented as proof of nationwide adoption or financial-inclusion impact.
+	
+	\subsubsection{Comparative Analysis}
+	
+	The centralised and permissioned-ledger designs will be compared using a balanced scorecard rather than assuming that the ledger is superior. Trade-offs will cover:
+	
+	\begin{itemize}
+		\item performance and resource cost;
+		\item trust concentration and failure domains;
+		\item auditability and reconciliation;
+		\item confidentiality and data governance;
+		\item operational skill and infrastructure burden;
+		\item membership and change governance;
+		\item resilience to crash and malicious faults; and
+		\item compatibility with future FPS/RTGS settlement.
+	\end{itemize}
+	
+	\subsection{Data Analysis}
+	
+	Interview data will be analysed thematically. Quantitative results will be summarised using medians, interquartile ranges, percentile latency, failure rates, and confidence intervals where appropriate. Comparisons will use matched workload conditions and suitable parametric or non-parametric tests after checking assumptions. Raw benchmark configurations, anonymised test data, and analysis scripts will be retained to support reproducibility, subject to ethical and confidentiality restrictions.
+	
+	\subsection{Research Quality and Validity}
+	
+	\begin{description}[style=nextline,leftmargin=1.1cm]
+		\item[\textbf{Construct validity:}] Each concept, including latency, finality, clearing accuracy, usability, and auditability, will have an explicit operational definition.
+		\item[\textbf{Internal validity:}] Baseline and ledger implementations will use the same business rules, workloads, and comparable hardware. Configuration differences will be documented.
+		\item[\textbf{External validity:}] Claims will be limited to the evaluated prototype and selected stakeholder sample; nationwide generalisation will not be asserted.
+		\item[\textbf{Reliability:}] Deployment scripts, versions, test cases, workload definitions, and analysis procedures will be documented and version controlled.
+	\end{description}
+	
+	\subsection{Ethical Considerations}
+	
+	No real payment credentials, customer balances, or production transaction data will be used. Participants will receive an information sheet and provide informed consent. Interview records will be minimised, pseudonymised, encrypted, and retained only for the approved period. Participation will be voluntary and participants may withdraw according to the university-approved procedure. Any regulator, PSP, or company view will be reported without exposing confidential technical details unless written permission is obtained.
+	
+	% ==================== 9. Traceability ====================
+	\section{Research Traceability and Acceptance Criteria}
+	
+	\begin{longtable}{@{}p{1.0cm}p{3.1cm}p{5.2cm}p{4.5cm}@{}}
+		\caption{Research Question, Objective, Method, and Evidence Traceability}\label{tab:traceability}\\
+		\toprule
+		\textbf{RQ} & \textbf{Linked Objectives} & \textbf{Method} & \textbf{Required Evidence} \\
+		\midrule
+		\endfirsthead
+		\toprule
+		\textbf{RQ} & \textbf{Linked Objectives} & \textbf{Method} & \textbf{Required Evidence} \\
+		\midrule
+		\endhead
+		SQ1 & O1, O6 & Document analysis, interviews, thematic analysis, expert review & Validated requirement catalogue, conflicts, assumptions, and stakeholder model \\
+		\midrule
+		SQ2 & O2, O3 & EMVCo analysis, payload design, API specification, conformance tests & QR profile, sample payloads, parser/generator tests, routing specification \\
+		\midrule
+		SQ3 & O3, O4 & Architecture design, threat model, Fabric implementation, data-minimisation review & Ledger schema, smart-contract tests, privacy design, settlement-boundary statement \\
+		\midrule
+		SQ4 & O4, O5 & Matched functional, performance, resilience, security, and usability evaluation & Reproducible benchmark results and balanced comparative analysis \\
+		\midrule
+		SQ5 & O1, O3, O6 & Governance analysis, expert review, PFMI-informed assessment & Governance specification, settlement assumptions, adoption stages, unresolved regulatory issues \\
+		\bottomrule
+	\end{longtable}
+	
+	The artifact will be considered successfully evaluated only if it completes the defined functional scenarios without violating balance and state invariants, produces reproducible benchmark evidence for both architectures, documents security and privacy findings, and states limitations without converting simulated clearing or settlement into unsupported claims.
+	
+	% ==================== 10. Expected Outcomes ====================
+	\section{Expected Outcomes and Contributions}
+	
+	\subsection{Expected Outcomes}
+	
+	\begin{enumerate}
+		\item A validated requirements and stakeholder model for interoperable QR payments in the Yemeni context.
+		\item An EMVCo-compatible domestic merchant-presented QR profile with static and dynamic examples.
+		\item A layered technical architecture, API specification, governance model, and threat model.
+		\item A reproducible proof of concept with simulated PSPs, a centralised baseline, and a permissioned-ledger clearing implementation.
+		\item A functional, performance, resilience, security, privacy, usability, and operational evaluation report.
+		\item A thesis manuscript and a research article prepared for submission to a peer-reviewed venue; acceptance is not treated as a guaranteed deliverable.
+	\end{enumerate}
+	
+	\subsection{Contributions}
+	
+	\begin{description}[style=nextline,leftmargin=1.1cm]
+		\item[\textbf{Design contribution:}] A context-specific architecture that separates QR representation, PSP authorisation, inter-PSP clearing, and external settlement and that can coexist with planned FPS/RTGS infrastructure.
+		
+		\item[\textbf{Empirical contribution:}] Reproducible evidence comparing a centralised clearing service and a permissioned-ledger clearing service under equivalent laboratory conditions.
+		
+		\item[\textbf{Methodological contribution:}] A traceable evaluation framework linking Yemeni requirements to functional, security, privacy, usability, governance, and performance evidence.
+		
+		\item[\textbf{Practical and policy contribution:}] A staged technical and governance blueprint that can inform discussion among PSPs, regulators, infrastructure operators, and researchers without claiming immediate production readiness.
+	\end{description}
+	
+	The study may identify cases where the centralised design is simpler or faster, cases where the permissioned ledger improves shared auditability or trust distribution, or cases where the added complexity is not justified. Any of these outcomes can constitute a valid research result.
+	
+	% ==================== 11. Limitations ====================
+	\section{Anticipated Limitations}
+	
+	\begin{itemize}
+		\item Stakeholder access may be limited by confidentiality, institutional fragmentation, and security conditions.
+		\item Simulated PSPs cannot reproduce all legacy-system constraints, fraud patterns, telecommunications outages, or production operational procedures.
+		\item Laboratory performance does not predict nationwide capacity without further infrastructure and field testing.
+		\item Legal settlement finality, licensing, AML/CFT compliance, consumer protection, and central-bank approval require authoritative legal and regulatory analysis beyond the prototype.
+		\item A small usability study cannot establish national adoption or financial-inclusion effects.
+		\item Fabric results may not generalise to every permissioned DLT platform or configuration.
+	\end{itemize}
+	
+	These limitations will be reported as boundaries of the evidence rather than hidden or treated as implementation details.
+	
+	% ==================== 12. Timeline ====================
+	\section{Timeline and Work Plan}
+	
+	The project is planned for \textbf{36 weeks}. The schedule is aligned with the DSR process in Figure~\ref{fig:dsr}.
+	
+	\begin{table}[H]
+		\centering
+		\caption{ 36-Week Research Project Timeline}
+		\label{tab:timeline}
+		\begin{tabularx}{\textwidth}{@{}p{2.1cm}X p{2.4cm}@{}}
+			\toprule
+			\textbf{Phase} & \textbf{Activities and Deliverables} & \textbf{Weeks} \\
+			\midrule
+			\textbf{Phase 1} & Literature and document review; stakeholder mapping; ethics submission; interview protocol; interviews; thematic analysis; requirements catalogue and validation & \textbf{1--7} \\
+			\midrule
+			\textbf{Phase 2} & EMVCo QR profile; architecture; API and state models; clearing/settlement boundary; governance model; threat model; expert walkthrough and revisions & \textbf{8--14} \\
+			\midrule
+			\textbf{Phase 3} & Simulated PSPs; merchant and consumer stubs; gateway cluster; centralised baseline; Fabric network; chaincode; settlement simulation; automated tests and observability & \textbf{15--27} \\
+			\midrule
+			\textbf{Phase 4} & Functional, performance, resilience, security, privacy, usability, and comparative evaluation; redesign; analysis; thesis writing; technical documentation; article preparation & \textbf{28--36} \\
+			\bottomrule
+		\end{tabularx}
+	\end{table}
+	
+	\begin{table}[H]
+		\centering
+		\caption{Major Milestones}
+		\label{tab:milestones}
+		\begin{tabularx}{\textwidth}{@{}p{2.5cm}X@{}}
+			\toprule
+			\textbf{Week} & \textbf{Milestone} \\
+			\midrule
+			7 & Approved ethics process where required; validated requirements baseline \\
+			14 & Reviewed architecture, QR profile, governance model, and threat model \\
+			21 & Simulated PSPs, gateway, and centralised baseline operational \\
+			27 & Fabric clearing implementation and integrated end-to-end PoC operational \\
+			32 & Evaluation complete and evidence frozen for analysis \\
+			36 & Thesis manuscript, reproducibility package, and article draft complete \\
+			\bottomrule
+		\end{tabularx}
+	\end{table}
+	
+	% ==================== AI Acknowledgement ====================
+	\section*{AI Tools Acknowledgement}
+	\addcontentsline{toc}{section}{AI Tools Acknowledgement}
+	
+	Generative AI tools were used to support language editing, consistency checking, LaTeX restructuring, and identification of issues requiring source verification. The author remains responsible for the research design, source selection, interpretation, implementation, data collection, analysis, and all submitted claims. No AI-generated output will be treated as evidence, primary data, or a substitute for verification against cited academic, technical, and official sources. Any further use of AI during coding or writing will be recorded in the final thesis in accordance with Sana'a University and supervisor requirements.
+	
+	% ==================== References ====================
+	\newpage
+	\addcontentsline{toc}{section}{References}
+	\begin{thebibliography}{99}
+		
+		\bibitem{alawlaqi2022}
+		W. Al-Awlaqi, \textit{Challenges and Prospects for Electronic Money and Payment Systems in Yemen}, Rethinking Yemen's Economy, No.~10, Sana'a Center for Strategic Studies, Mar. 2022. \url{https://sanaacenter.org/publications/policy-research/16974}
+		
+		\bibitem{worldbank2024diagnostics}
+		World Bank, \textit{Yemen Financial Sector Diagnostics}. Washington, DC: World Bank Group, 2024. doi: 10.1596/42367. \url{https://documents.worldbank.org/en/publication/documents-reports/documentdetail/099102324070011985}
+		
+		\bibitem{worldbank2025project}
+		World Bank, ``World Bank Approves US\$30 Million to Support Financial Inclusion and Education in Yemen,'' Jun. 17, 2025. \url{https://www.worldbank.org/en/news/press-release/2025/06/17/world-bank-approves-us-30-million-to-support-financial-inclusion-and-education-in-yemen}
+		
+		\bibitem{quadatech2025}
+		A. Al-Moqbeli, ``Why Yemeni E-Wallets Offer Similar Services and How to Overcome the Challenges,'' QuadA Technology, Jun. 16, 2025. \url{https://www.4atech.net/blogs/index/why-yemeni-e-wallets-offer-similar-services-and-how-to-overcome-the-challenges}
+		
+		\bibitem{cornelli2024}
+		G. Cornelli, J. Frost, L. Gambacorta, S. Sinha, and R. M. Townsend, ``The Organisation of Digital Payments in India: Lessons from the Unified Payments Interface (UPI),'' in \textit{Faster Digital Payments: Global and Regional Perspectives}, BIS Papers No.~152, Bank for International Settlements, Dec. 2024, pp.~61--84. \url{https://www.bis.org/publ/bppdf/bispap152_e_rh.pdf}
+		
+		\bibitem{mas2023}
+		Monetary Authority of Singapore, ``Singapore Quick Response Code (SGQR),'' updated Oct. 31, 2023. \url{https://www.mas.gov.sg/development/e-payments/sgqr}
+		
+		\bibitem{emvco2020}
+		EMVCo, \textit{EMV QR Code Specification for Payment Systems: Merchant-Presented Mode}, Version 1.1, Nov. 27, 2020. \url{https://www.emvco.com/emv-technologies/qr-codes/}
+		
+		\bibitem{emvcoknowledge2020}
+		EMVCo, ``The What, Why and How of EMV QR Codes,'' 2020. \url{https://www.emvco.com/knowledge-hub/the-what-why-and-how-of-emv-qr-codes/}
+		
+		\bibitem{cpmiiosco2012}
+		Committee on Payment and Settlement Systems and Technical Committee of the International Organization of Securities Commissions, \textit{Principles for Financial Market Infrastructures}, CPMI Papers No.~101, Bank for International Settlements, Apr. 2012. \url{https://www.bis.org/cpmi/publ/d101.htm}
+		
+		\bibitem{fabricordering2026}
+		Hyperledger Fabric Contributors, ``The Ordering Service,'' \textit{Hyperledger Fabric Documentation}, accessed Jul. 2026. \url{https://hyperledger-fabric.readthedocs.io/en/latest/orderer/ordering_service.html}
+		
+		\bibitem{fabricprivate2026}
+		Hyperledger Fabric Contributors, ``Private Data,'' \textit{Hyperledger Fabric Documentation}, accessed Jul. 2026. \url{https://hyperledger-fabric.readthedocs.io/en/latest/private-data-arch.html}
+		
+		\bibitem{caliper2026}
+		Hyperledger Caliper Contributors, ``Hyperledger Caliper Documentation,'' accessed Jul. 2026. \url{https://hyperledger-caliper.github.io/caliper/}
+		
+		\bibitem{hevner2004}
+		A. R. Hevner, S. T. March, J. Park, and S. Ram, ``Design Science in Information Systems Research,'' \textit{MIS Quarterly}, vol.~28, no.~1, pp.~75--105, 2004. doi: 10.2307/25148625.
+		
+		\bibitem{peffers2007}
+		K. Peffers, T. Tuunanen, M. A. Rothenberger, and S. Chatterjee, ``A Design Science Research Methodology for Information Systems Research,'' \textit{Journal of Management Information Systems}, vol.~24, no.~3, pp.~45--77, 2007. doi: 10.2753/MIS0742-1222240302.
+		
+		\bibitem{braunclarke2006}
+		V. Braun and V. Clarke, ``Using Thematic Analysis in Psychology,'' \textit{Qualitative Research in Psychology}, vol.~3, no.~2, pp.~77--101, 2006. doi: 10.1191/1478088706qp063oa.
+		
+		\bibitem{owasp2023}
+		OWASP Foundation, \textit{OWASP API Security Top 10 -- 2023}, 2023. \url{https://owasp.org/API-Security/editions/2023/en/0x11-t10/}
+		
+		\bibitem{brooke1996}
+		J. Brooke, ``SUS: A Quick and Dirty Usability Scale,'' in \textit{Usability Evaluation in Industry}, P. W. Jordan, B. Thomas, B. A. Weerdmeester, and I. L. McClelland, Eds. London: Taylor \& Francis, 1996, pp.~189--194.
+		
+	\end{thebibliography}
+	
 \end{document}
